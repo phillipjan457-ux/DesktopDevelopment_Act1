@@ -19,6 +19,7 @@ public sealed record StudentResponse(Guid Id, string StudentNumber, string FullN
 public sealed class CatalogController(EquipmentBorrowingDbContext db) : ControllerBase
 {
     [HttpGet("equipment")]
+    [ProducesResponseType<EquipmentResponse[]>(200)]
     [ProducesResponseType<ApiError>(400)]
     public async Task<ActionResult<EquipmentResponse[]>> ListEquipment(
         [FromQuery] bool? available, CancellationToken cancellationToken)
@@ -33,6 +34,7 @@ public sealed class CatalogController(EquipmentBorrowingDbContext db) : Controll
     }
 
     [HttpGet("equipment/{id}", Name = "GetEquipment")]
+    [ProducesResponseType<EquipmentResponse>(200)]
     [ProducesResponseType<ApiError>(404)]
     public async Task<ActionResult<EquipmentResponse>> GetEquipment(string id, CancellationToken cancellationToken)
     {
@@ -47,6 +49,7 @@ public sealed class CatalogController(EquipmentBorrowingDbContext db) : Controll
     }
 
     [HttpGet("students")]
+    [ProducesResponseType<StudentResponse[]>(200)]
     [ProducesResponseType<ApiError>(400)]
     public async Task<ActionResult<StudentResponse[]>> ListStudents(
         [FromQuery] string? search, CancellationToken cancellationToken)
@@ -68,6 +71,7 @@ public sealed class CatalogController(EquipmentBorrowingDbContext db) : Controll
     }
 
     [HttpGet("students/{id}", Name = "GetStudent")]
+    [ProducesResponseType<StudentResponse>(200)]
     [ProducesResponseType<ApiError>(404)]
     public async Task<ActionResult<StudentResponse>> GetStudent(string id, CancellationToken cancellationToken)
     {
@@ -103,6 +107,7 @@ public sealed class CatalogController(EquipmentBorrowingDbContext db) : Controll
     }
 
     [HttpPut("students/{id}")]
+    [ProducesResponseType<StudentResponse>(200)]
     [ProducesResponseType<ApiError>(400)]
     [ProducesResponseType<ApiError>(404)]
     [ProducesResponseType<ApiError>(409)]
@@ -130,6 +135,7 @@ public sealed class CatalogController(EquipmentBorrowingDbContext db) : Controll
     }
 
     [HttpPatch("students/{id}/eligibility")]
+    [ProducesResponseType<StudentResponse>(200)]
     [ProducesResponseType<ApiError>(400)]
     [ProducesResponseType<ApiError>(404)]
     public async Task<ActionResult<StudentResponse>> SetEligibility(string id, EligibilityWrite request,
@@ -163,6 +169,7 @@ public sealed class CatalogController(EquipmentBorrowingDbContext db) : Controll
     }
 
     [HttpPut("equipment/{id}")]
+    [ProducesResponseType<EquipmentResponse>(200)]
     [ProducesResponseType<ApiError>(400)]
     [ProducesResponseType<ApiError>(404)]
     [ProducesResponseType<ApiError>(409)]
