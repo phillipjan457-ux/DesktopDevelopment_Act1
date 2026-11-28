@@ -1,18 +1,13 @@
-﻿using Avalonia;
+using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using EquipmentBorrowing.Application.Interfaces;
-using EquipmentBorrowing.Application.Services;
 using EquipmentBorrowing.Desktop.Services;
 using EquipmentBorrowing.Desktop.ViewModels;
 using EquipmentBorrowing.Desktop.Views;
-using EquipmentBorrowing.Infrastructure.Persistence;
-using EquipmentBorrowing.Infrastructure.Repositories;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using System;
-using System.Diagnostics;
+using System.Net.Http;
 
 namespace EquipmentBorrowing.Desktop;
 
@@ -29,43 +24,14 @@ public partial class App : Avalonia.Application
         {
             var services = new ServiceCollection();
 
-            // One context shared by the services within each operation.
-            var connectionString =
-    Environment.GetEnvironmentVariable("EQUIPMENT_BORROWING_CONNECTION")
-    ?? throw new InvalidOperationException(
-        "Set the EQUIPMENT_BORROWING_CONNECTION environment variable.");
-
-            services.AddDbContext<EquipmentBorrowingDbContext>(options =>
+            var apiUrl = Environment.GetEnvironmentVariable("EQUIPMENT_BORROWING_API_URL")
+                ?? "http://127.0.0.1:51895/";
+            services.AddSingleton(_ => new HttpClient
             {
-                options.UseNpgsql(connectionString);
-
-#if DEBUG
-                options.LogTo(
-                    message => Debug.WriteLine(message),
-                    new[] { DbLoggerCategory.Database.Command.Name },
-                    LogLevel.Information);
-#endif
+                BaseAddress = new Uri(apiUrl.TrimEnd('/') + "/api/v1/"),
+                Timeout = TimeSpan.FromSeconds(15)
             });
-
-            services.AddScoped<IStudentRepository, EfStudentRepository>();
-            services.AddScoped<IEquipmentRepository, EfEquipmentRepository>();
-            services.AddScoped<IBorrowingRepository, EfBorrowingRepository>();
-            services.AddScoped<IUnitOfWork, EfUnitOfWork>();
-
-
-            services.AddScoped<BorrowEquipmentService>();
-            services.AddScoped<ReturnEquipmentService>();
-            services.AddScoped<RegisterStudentService>();
-            services.AddScoped<RegisterEquipmentService>();
-            services.AddScoped<UpdateEquipmentService>();
-            services.AddScoped<UpdateStudentService>();
-            services.AddScoped<CheckoutEquipmentService>();
-
-            // Creates and disposes a scope for each operation.
-            services.AddSingleton<
-                IEquipmentBorrowingOperations,
-                ScopedEquipmentBorrowingOperations>();
-
+            services.AddSingleton<IEquipmentBorrowingOperations, HttpEquipmentBorrowingOperations>();
             services.AddTransient<MainWindowViewModel>();
 
             var provider = services.BuildServiceProvider(
