@@ -31,3 +31,9 @@ On a separate local PostgreSQL 18 instance, both migrations applied and the API 
 ## Desktop HTTP verification checkpoint
 
 The Avalonia window loaded an active Camera loan from the local API backed by disposable PostgreSQL. Returning it through the desktop showed success and refreshed the active list to empty. The Equipment screen showed the Camera available again. Borrowing it through the desktop showed success and refreshed the available list. The adapter separately passed simulated HTTP 400, HTTP 500 and connection failure checks. Full T07 and live T08 evidence remain pending.
+## Final verification checkpoint
+
+- T01 HTTP assertions and unchanged database snapshots passed. The OpenAPI audit checked all 16 methods and routes, declared statuses, and schema field names.
+- T02–T06 passed with captured HTTP and PostgreSQL evidence.
+- T07 and T08 have live production HTTP adapter and database evidence, including external refresh, no HTTP response versus HTTP 500, and recovery after restarting the API. The rendered desktop walkthrough is partial. Lost commit acknowledgement and migration backfill on pre-existing rows were not exercised.
+- Final commit, push, and submission tag are reserved for the submitter.
