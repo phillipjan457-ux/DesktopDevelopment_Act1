@@ -69,7 +69,16 @@ public partial class BorrowingsViewModel : ViewModelBase
     public BorrowingsViewModel(IEquipmentBorrowingOperations operations)
     {
         _operations = operations;
-        _ = LoadDataAsync();
+        RefreshCommand.Execute(null);
+    }
+
+    [RelayCommand]
+    private async Task RefreshAsync()
+    {
+        StatusMessage = "Loading from the API...";
+        await LoadDataAsync();
+        if (StatusMessage == "Loading from the API...")
+            StatusMessage = "Up to date.";
     }
 
     private async Task LoadDataAsync()
@@ -85,9 +94,9 @@ public partial class BorrowingsViewModel : ViewModelBase
             ActiveBorrowings =
                 new ObservableCollection<Borrowing>(borrowings);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            StatusMessage = "Could not load borrowings. Please reopen this section to retry.";
+            StatusMessage = ex is EquipmentBorrowing.Desktop.Services.ApiFailure ? ex.Message : "Could not load borrowings. Please reopen this section to retry.";
         }
     }
 
@@ -120,9 +129,9 @@ public partial class BorrowingsViewModel : ViewModelBase
                 await LoadEquipmentHistoryAsync();
             }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            StatusMessage = "Could not complete the return. Reload the borrowings list before retrying.";
+            StatusMessage = ex is EquipmentBorrowing.Desktop.Services.ApiFailure ? ex.Message : "Could not complete the return. Reload the borrowings list before retrying.";
         }
     }
     [RelayCommand]
@@ -138,7 +147,7 @@ public partial class BorrowingsViewModel : ViewModelBase
         try
         {
             var history = (await _operations.GetStudentBorrowingHistoryAsync(
-                SelectedHistoryStudent.StudentId)).ToList();
+                SelectedHistoryStudent.PublicId.ToString())).ToList();
 
             StudentBorrowingHistory =
                 new ObservableCollection<Borrowing>(history);
@@ -147,9 +156,9 @@ public partial class BorrowingsViewModel : ViewModelBase
                 ? "This student has no borrowing history."
                 : $"Showing {history.Count} borrowing record(s).";
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            HistoryStatusMessage = "Could not load this student's borrowing history.";
+            HistoryStatusMessage = ex is EquipmentBorrowing.Desktop.Services.ApiFailure ? ex.Message : "Could not load this student's borrowing history.";
         }
     }
     [RelayCommand]
@@ -166,7 +175,7 @@ public partial class BorrowingsViewModel : ViewModelBase
         try
         {
             var history = (await _operations.GetEquipmentBorrowingHistoryAsync(
-                SelectedHistoryEquipment.EquipmentId)).ToList();
+                SelectedHistoryEquipment.PublicId.ToString())).ToList();
 
             EquipmentBorrowingHistory =
                 new ObservableCollection<Borrowing>(history);
@@ -175,10 +184,9 @@ public partial class BorrowingsViewModel : ViewModelBase
                 ? "This equipment has no borrowing history."
                 : $"Showing {history.Count} borrowing record(s).";
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            EquipmentHistoryStatusMessage =
-                "Could not load this equipment's borrowing history.";
+            EquipmentHistoryStatusMessage = ex is EquipmentBorrowing.Desktop.Services.ApiFailure ? ex.Message : "Could not load this equipment's borrowing history.";
         }
     }
     [RelayCommand]
@@ -233,9 +241,9 @@ public partial class BorrowingsViewModel : ViewModelBase
             BorrowingSearchStatus =
                 $"Showing {results.Count} borrowing record(s).";
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            BorrowingSearchStatus = "Could not search borrowing records.";
+            BorrowingSearchStatus = ex is EquipmentBorrowing.Desktop.Services.ApiFailure ? ex.Message : "Could not search borrowing records.";
         }
     }
 }

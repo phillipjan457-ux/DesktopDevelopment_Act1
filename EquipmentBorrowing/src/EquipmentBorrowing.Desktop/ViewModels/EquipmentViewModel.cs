@@ -56,8 +56,6 @@ public partial class EquipmentViewModel : ViewModelBase
     [ObservableProperty]
     private string studentUpdateNameInput = string.Empty;
 
-    [ObservableProperty]
-    private string studentUpdateProgramInput = string.Empty;
 
     [ObservableProperty]
     private string studentUpdateContactInput = string.Empty;
@@ -96,7 +94,7 @@ public partial class EquipmentViewModel : ViewModelBase
     partial void OnSelectedStudentForUpdateChanged(Student? value)
     {
         StudentUpdateNameInput = value?.Name ?? string.Empty;
-        StudentUpdateProgramInput = value?.Program ?? string.Empty;
+
         StudentUpdateContactInput = value?.Contact ?? string.Empty;
         StudentUpdateIsAuthorizedInput = value?.IsAuthorized ?? true;
         StudentUpdateIdInput = value?.StudentId ?? string.Empty;
@@ -105,7 +103,16 @@ public partial class EquipmentViewModel : ViewModelBase
     public EquipmentViewModel(IEquipmentBorrowingOperations operations)
     {
         _operations = operations;
-        _ = LoadDataAsync();
+        RefreshCommand.Execute(null);
+    }
+
+    [RelayCommand]
+    private async Task RefreshAsync()
+    {
+        StatusMessage = "Loading from the API...";
+        await LoadDataAsync();
+        if (StatusMessage == "Loading from the API...")
+            StatusMessage = "Up to date.";
     }
 
     private async Task LoadDataAsync()
@@ -121,9 +128,9 @@ public partial class EquipmentViewModel : ViewModelBase
         equipment.Select(item => new EquipmentCheckoutOption(item)));
             StudentList = new ObservableCollection<Student>(students);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            StatusMessage = "Could not load equipment and students. Please reopen this section to retry.";
+            StatusMessage = ex is EquipmentBorrowing.Desktop.Services.ApiFailure ? ex.Message : "Could not load equipment and students. Please reopen this section to retry.";
         }
     }
     [RelayCommand]
@@ -144,10 +151,10 @@ public partial class EquipmentViewModel : ViewModelBase
         try
         {
             var result = await _operations.UpdateStudentAsync(
-    SelectedStudentForUpdate.StudentId,
+    SelectedStudentForUpdate.PublicId.ToString(),
     StudentUpdateIdInput,
     StudentUpdateNameInput,
-    StudentUpdateProgramInput,
+    null,
     StudentUpdateContactInput,
     StudentUpdateIsAuthorizedInput);
 
@@ -160,9 +167,9 @@ public partial class EquipmentViewModel : ViewModelBase
                 await LoadDataAsync();
             }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            StatusMessage = "Could not update the student. Please try again.";
+            StatusMessage = ex is EquipmentBorrowing.Desktop.Services.ApiFailure ? ex.Message : "Could not update the student. Please try again.";
         }
     }
     [RelayCommand]
@@ -192,10 +199,9 @@ public partial class EquipmentViewModel : ViewModelBase
                 await LoadDataAsync();
             }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            StatusMessage =
-                "Could not register the student. Check the ID and try again.";
+            StatusMessage = ex is EquipmentBorrowing.Desktop.Services.ApiFailure ? ex.Message : "Could not register the student. Check the ID and try again.";
         }
     }
 
@@ -217,8 +223,8 @@ public partial class EquipmentViewModel : ViewModelBase
         try
         {
             var result = await _operations.BorrowAsync(
-                SelectedStudent.StudentId,
-                SelectedEquipment.EquipmentId);
+                SelectedStudent.PublicId.ToString(),
+                SelectedEquipment.PublicId.ToString());
 
             StatusMessage = result.Message;
 
@@ -227,9 +233,9 @@ public partial class EquipmentViewModel : ViewModelBase
                 await LoadDataAsync();
             }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            StatusMessage = "Could not complete the borrowing. Reload the equipment list before retrying.";
+            StatusMessage = ex is EquipmentBorrowing.Desktop.Services.ApiFailure ? ex.Message : "Could not complete the borrowing. Reload the equipment list before retrying.";
         }
     }
 
@@ -260,10 +266,9 @@ public partial class EquipmentViewModel : ViewModelBase
                 await LoadDataAsync();
             }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            StatusMessage =
-                "Could not register the equipment. Check the ID and try again.";
+            StatusMessage = ex is EquipmentBorrowing.Desktop.Services.ApiFailure ? ex.Message : "Could not register the equipment. Check the ID and try again.";
         }
     }
     [RelayCommand]
@@ -285,7 +290,7 @@ public partial class EquipmentViewModel : ViewModelBase
         try
         {
             var result = await _operations.UpdateEquipmentAsync(
-                SelectedEquipment.EquipmentId,
+                SelectedEquipment.PublicId.ToString(),
                 EquipmentUpdateIdInput,
                 EquipmentUpdateNameInput,
                 EquipmentUpdateDescriptionInput);
@@ -298,10 +303,9 @@ public partial class EquipmentViewModel : ViewModelBase
                 await LoadDataAsync();
             }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            EquipmentUpdateStatusMessage =
-                "Could not update the equipment. Please try again.";
+            EquipmentUpdateStatusMessage = ex is EquipmentBorrowing.Desktop.Services.ApiFailure ? ex.Message : "Could not update the equipment. Please try again.";
         }
     }
     [RelayCommand]
@@ -315,7 +319,7 @@ public partial class EquipmentViewModel : ViewModelBase
 
         var selectedIds = CheckoutEquipmentOptions
             .Where(option => option.IsSelected)
-            .Select(option => option.Equipment.EquipmentId)
+            .Select(option => option.Equipment.PublicId.ToString())
             .ToArray();
 
         if (selectedIds.Length < 2)
@@ -333,7 +337,7 @@ public partial class EquipmentViewModel : ViewModelBase
         try
         {
             var result = await _operations.CheckoutMultipleAsync(
-                SelectedCheckoutStudent.StudentId,
+                SelectedCheckoutStudent.PublicId.ToString(),
                 selectedIds,
                 DateOnly.FromDateTime(ExpectedReturnDateInput.Value.DateTime));
 
@@ -345,10 +349,9 @@ public partial class EquipmentViewModel : ViewModelBase
                 await LoadDataAsync();
             }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            MultiCheckoutStatusMessage =
-                "Checkout could not be confirmed. Refresh the lists and check Active Borrowings before retrying.";
+            MultiCheckoutStatusMessage = ex is EquipmentBorrowing.Desktop.Services.ApiFailure ? ex.Message : "Checkout could not be confirmed. Refresh the lists and check Active Borrowings before retrying.";
             await LoadDataAsync();
         }
     }
