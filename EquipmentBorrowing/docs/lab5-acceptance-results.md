@@ -2,7 +2,7 @@
 
 ## T01 Independent API reads
 
-PostgreSQL 18, isolated seeded database. Expected: correct catalog and histories, empty array, HTTP 404/405, and no writes. Observed: all HTTP read and routing assertions below passed. Full OpenAPI schema comparison remains pending.
+PostgreSQL 18, isolated seeded database. Expected: correct catalog and histories, empty array, HTTP 404/405, and no writes. Observed: all HTTP read and routing assertions below passed. A follow-up audit on the merged build checked all 16 methods and paths, declared response statuses, and JSON schema property names against the endpoint catalog.
 
 ### HTTP capture
 
@@ -554,8 +554,8 @@ After
 
 ## Desktop and failure evidence status
 
-- T07 partial. Live Avalonia borrowing and return passed against an earlier disposable dataset, as recorded in [progress](lab5-progress.md). The instructor-seeded registration, editing, history and external-update refresh demonstration remains open.
-- T08 partial. The desktop adapter distinguished simulated transport failure from HTTP 500. The API returned safe JSON during a live disposable database fault, and T04 verified persistence after API restart. The complete live desktop failure and recovery sequence remains open.
+- T07 partial. Live Avalonia borrowing and return passed against an earlier disposable dataset, as recorded in [progress](lab5-progress.md). The live retest below covers those workflows through the production HTTP adapter. Visual confirmation of these additional workflows remains open.
+- T08 partial. The desktop adapter distinguished simulated transport failure from HTTP 500. The API returned safe JSON during a live disposable database fault, and T04 verified persistence after API restart. The live retest below verifies the actual adapter messages and database recovery. The rendered Avalonia failure screens and lost commit acknowledgement remain unverified.
 
 ## Traceability
 
@@ -577,3 +577,16 @@ Implementation paths below are relative to EquipmentBorrowing/src/WebApplication
 | UC-14 | BR-04,08,13–14,18–19 | 02,03,06 | CatalogController.ListStudents, GetStudent and SetEligibility | T02, T07 |
 | UC-15 | BR-05–06,10,16,18–19 | 08 | CatalogController.CreateEquipment | T03, T07 |
 | UC-16 | BR-05–07,10,14,16,18–19 | 01,07,09 | CatalogController.ListEquipment, GetEquipment and UpdateEquipment | T03, T07 |
+
+## Live HTTP adapter and recovery retest
+
+Used the production Avalonia HTTP adapter in a temporary console harness against the instructor-seeded PostgreSQL database. The harness exercises the same HTTP operations as the desktop application. Visual UI evidence remains limited to the earlier borrowing and return demonstration.
+
+```text
+Live desktop adapter: create, edit, borrow, return, both histories and external update refresh passed.
+Could not connect to the API. Check that it is running.
+GET /api/v1/students => 500 {"code":"server_error","message":"The API could not complete the request."}
+The API returned a server error. Try refreshing later.
+Recovery: HTTP 200 and the external edit and return persisted.
+Independent PostgreSQL readback: External edit|f|1|t
+```
