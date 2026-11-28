@@ -1,3 +1,4 @@
+using EquipmentBorrowing.Api.Controllers;
 using EquipmentBorrowing.Application.Interfaces;
 using EquipmentBorrowing.Application.Services;
 using EquipmentBorrowing.Infrastructure.Persistence;
@@ -6,7 +7,11 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers().ConfigureApiBehaviorOptions(options =>
+{
+    options.InvalidModelStateResponseFactory = _ => new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(
+        new ApiError("invalid_request", "Check the request fields and their types."));
+});
 builder.Services.AddOpenApi();
 builder.Services.AddDbContext<EquipmentBorrowingDbContext>(options =>
 {
@@ -38,6 +43,18 @@ app.UseExceptionHandler(error => error.Run(async context =>
         message = "The API could not complete the request."
     });
 }));
+app.UseStatusCodePages(async status =>
+{
+    var response = status.HttpContext.Response;
+    var error = response.StatusCode switch
+    {
+        404 => new ApiError("not_found", "The requested route was not found."),
+        405 => new ApiError("method_not_allowed", "This HTTP method is not supported for the route."),
+        415 => new ApiError("unsupported_media_type", "Send the request body as application/json."),
+        _ => new ApiError("http_error", "The HTTP request could not be completed.")
+    };
+    await response.WriteAsJsonAsync(error);
+});
 app.MapOpenApi();
 app.MapControllers();
 app.Run();
