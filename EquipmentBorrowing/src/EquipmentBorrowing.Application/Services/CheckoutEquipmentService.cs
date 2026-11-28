@@ -1,4 +1,4 @@
-﻿using EquipmentBorrowing.Application.Interfaces;
+using EquipmentBorrowing.Application.Interfaces;
 using EquipmentBorrowing.Domain;
 
 namespace EquipmentBorrowing.Application.Services;
@@ -24,11 +24,22 @@ public sealed class CheckoutEquipmentService
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<MultiCheckoutResult> CheckoutAsync(
+    public Task<MultiCheckoutResult> CheckoutAsync(
+        string studentId, IReadOnlyCollection<string> equipmentIds,
+        DateOnly expectedReturnDate, CancellationToken cancellationToken = default) =>
+        CheckoutCoreAsync(studentId, equipmentIds, expectedReturnDate, 2, cancellationToken);
+
+    public Task<MultiCheckoutResult> BorrowSingleAsync(
+        string studentId, string equipmentId,
+        DateOnly expectedReturnDate, CancellationToken cancellationToken = default) =>
+        CheckoutCoreAsync(studentId, new[] { equipmentId }, expectedReturnDate, 1, cancellationToken);
+
+    private async Task<MultiCheckoutResult> CheckoutCoreAsync(
         string studentId,
         IReadOnlyCollection<string> equipmentIds,
         DateOnly expectedReturnDate,
-        CancellationToken cancellationToken = default)
+        int minimumItems,
+        CancellationToken cancellationToken)
     {
         MultiCheckoutResult? result = null;
 
@@ -38,7 +49,7 @@ public sealed class CheckoutEquipmentService
                 .Select(id => id.Trim().ToUpperInvariant())
                 .ToArray();
 
-            if (normalizedIds.Length < 2)
+            if (normalizedIds.Length < minimumItems)
             {
                 result = Rejected("Select at least two equipment items.");
                 return;
