@@ -90,6 +90,9 @@ namespace EquipmentBorrowing.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Type")
                         .HasColumnType("text");
 
@@ -122,6 +125,9 @@ namespace EquipmentBorrowing.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Program")
                         .HasColumnType("text");
+
+                    b.Property<Guid>("PublicId")
+                        .HasColumnType("uuid");
 
                     b.HasKey("StudentId");
 

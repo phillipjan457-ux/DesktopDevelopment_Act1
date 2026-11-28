@@ -1,7 +1,8 @@
-﻿namespace EquipmentBorrowing.Domain;
+namespace EquipmentBorrowing.Domain;
 
 public class Equipment
 {
+    public Guid PublicId { get; init; } = Guid.NewGuid();
     public required string EquipmentId { get; set; }
     public required string Name { get; set; }
 

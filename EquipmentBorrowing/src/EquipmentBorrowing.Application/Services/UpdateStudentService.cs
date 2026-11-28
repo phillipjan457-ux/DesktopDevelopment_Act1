@@ -1,4 +1,4 @@
-﻿using EquipmentBorrowing.Application.Interfaces;
+using EquipmentBorrowing.Application.Interfaces;
 using EquipmentBorrowing.Domain;
 
 namespace EquipmentBorrowing.Application.Services;
@@ -69,6 +69,7 @@ public sealed class UpdateStudentService
             {
                 var replacement = new Student
                 {
+                    PublicId = current.PublicId,
                     StudentId = newId,
                     Name = name.Trim(),
                     Program = NormalizeOptional(program),
