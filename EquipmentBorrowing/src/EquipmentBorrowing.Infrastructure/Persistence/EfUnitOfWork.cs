@@ -1,4 +1,4 @@
-﻿using EquipmentBorrowing.Application.Interfaces;
+using EquipmentBorrowing.Application.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using System.Data;
 
@@ -34,7 +34,17 @@ public class EfUnitOfWork : IUnitOfWork
         }
         catch
         {
-            await transaction.RollbackAsync(CancellationToken.None);
+            try
+            {
+                await transaction.RollbackAsync(CancellationToken.None);
+            }
+            catch (Exception rollbackError)
+            {
+                // A failed commit may already have ended the transaction.
+                // Preserve the original error for diagnosis and classification.
+                System.Diagnostics.Trace.TraceWarning(
+                    "Transaction rollback also failed ({0}).", rollbackError.GetType().Name);
+            }
             throw;
         }
     }
