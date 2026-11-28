@@ -1,4 +1,4 @@
-﻿using EquipmentBorrowing.Application.Interfaces;
+using EquipmentBorrowing.Application.Interfaces;
 using EquipmentBorrowing.Domain;
 
 namespace EquipmentBorrowing.Application.Services;
@@ -67,6 +67,7 @@ public sealed class UpdateEquipmentService
             {
                 var replacement = new Equipment
                 {
+                    PublicId = current.PublicId,
                     EquipmentId = newId,
                     Name = name.Trim(),
                     Type = current.Type,
