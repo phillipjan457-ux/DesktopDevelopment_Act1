@@ -341,3 +341,31 @@ dotnet tool restore
 dotnet ef database update --project .\EquipmentBorrowing\src\EquipmentBorrowing.Infrastructure --startup-project .\EquipmentBorrowing\src\EquipmentBorrowing.Infrastructure
 dotnet build .\EquipmentBorrowing\EquipmentBorrowing.sln
 dotnet run --project .\EquipmentBorrowing\src\EquipmentBorrowing.Desktop
+## Laboratory Activity 5
+
+Avalonia loads and updates application data through the versioned HTTP API. The API calls application services for borrowing, checkout, return and catalog writes. Infrastructure owns PostgreSQL, migrations, repositories and transaction handling. The API also uses read-only EF queries for catalog and borrowing responses. The desktop does not require a database connection string.
+
+From the repository root, configure a local PostgreSQL connection in the API shell using the process environment variable EQUIPMENT_BORROWING_CONNECTION. Keep credentials in your local environment. Use a new database name beginning with lab5_acceptance_ for each acceptance scenario.
+
+~~~powershell
+$project = '.\EquipmentBorrowing\src\EquipmentBorrowing.Infrastructure\EquipmentBorrowing.Infrastructure.csproj'
+dotnet tool restore --tool-manifest .\dotnet-tools.json
+dotnet tool run dotnet-ef database update --project $project --startup-project $project
+~~~
+
+Apply the [acceptance seed](EquipmentBorrowing/docs/lab5-acceptance-seed.sql) with psql to the same fresh migrated database. It inserts the reference dataset and prints the PostgreSQL date and time zone. For another test, create and migrate a new disposable database, then apply the seed again. Use the same local calendar date in PostgreSQL and the API. Test checkout dates are relative to the API host date.
+
+Start the API from the shell containing its connection configuration.
+
+~~~powershell
+dotnet run --project .\EquipmentBorrowing\src\WebApplication1\EquipmentBorrowing.Api.csproj --no-launch-profile --urls http://127.0.0.1:51895
+~~~
+
+Start Avalonia from a separate shell.
+
+~~~powershell
+$env:EQUIPMENT_BORROWING_API_URL = 'http://127.0.0.1:51895/'
+dotnet run --project .\EquipmentBorrowing\src\EquipmentBorrowing.Desktop\EquipmentBorrowing.Desktop.csproj
+~~~
+
+The machine-readable contract is served at http://127.0.0.1:51895/openapi/v1.json. Use the opaque IDs returned by API lists in detail and mutation requests. The [progress checklist](EquipmentBorrowing/docs/lab5-progress.md) records the baseline and implementation checkpoints. The [acceptance results](EquipmentBorrowing/docs/lab5-acceptance-results.md) contain the observed test evidence.

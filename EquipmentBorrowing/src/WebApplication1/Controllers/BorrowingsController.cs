@@ -20,6 +20,7 @@ public sealed record BorrowingResponse(string Id, Guid StudentId, Guid Equipment
 public sealed class BorrowingsController(EquipmentBorrowingDbContext db) : ControllerBase
 {
     [HttpGet("borrowings/{id}", Name = "GetBorrowing")]
+    [ProducesResponseType<BorrowingResponse>(200)]
     [ProducesResponseType<ApiError>(404)]
     public async Task<ActionResult<BorrowingResponse>> GetBorrowing(string id, CancellationToken token)
     {
@@ -28,6 +29,7 @@ public sealed class BorrowingsController(EquipmentBorrowingDbContext db) : Contr
     }
 
     [HttpGet("borrowings")]
+    [ProducesResponseType<BorrowingResponse[]>(200)]
     [ProducesResponseType<ApiError>(400)]
     public async Task<ActionResult<BorrowingResponse[]>> ListBorrowings(CancellationToken token,
         string? search = null, string status = "All", string sort = "borrowedDate", string direction = "asc")
@@ -63,6 +65,7 @@ public sealed class BorrowingsController(EquipmentBorrowingDbContext db) : Contr
     }
 
     [HttpGet("students/{id}/borrowings")]
+    [ProducesResponseType<BorrowingResponse[]>(200)]
     [ProducesResponseType<ApiError>(404)]
     public async Task<ActionResult<BorrowingResponse[]>> StudentHistory(string id, CancellationToken token)
     {
@@ -74,6 +77,7 @@ public sealed class BorrowingsController(EquipmentBorrowingDbContext db) : Contr
     }
 
     [HttpGet("equipment/{id}/borrowings")]
+    [ProducesResponseType<BorrowingResponse[]>(200)]
     [ProducesResponseType<ApiError>(404)]
     public async Task<ActionResult<BorrowingResponse[]>> EquipmentHistory(string id, CancellationToken token)
     {
