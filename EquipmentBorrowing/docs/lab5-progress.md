@@ -23,3 +23,7 @@ Local PostgreSQL 18.6, disposable database, API at http://127.0.0.1:51895.
 - A mixed-availability checkout returned HTTP 409. Fresh API reads showed the spare was still available and its borrowing history was empty.
 - A two-item checkout with a deferred test trigger installed returned HTTP 500. A direct PostgreSQL read showed LAB5-543CC0E8 and LAB5-ROLLBACK-22110BBF each had IsActivelyBorrowed = false and zero borrowing rows. The trigger and function were removed. The API log line identifying the exception and the response body were not captured for this run.
 - Existing-row migration backfill, successful multi-item checkout, restart verification and the full T01–T08 acceptance record remain pending.
+
+## Transaction failure retest
+
+On a separate local PostgreSQL 18 instance, both migrations applied and the API built with zero warnings and errors. A deferred trigger forced a failure during commit of a two-item checkout. HTTP returned 500 with code server_error and message "The API could not complete the request." The API log retained the original "Lab 5 deliberate commit failure" exception. A fresh SQL query showed LAB5-E1 and LAB5-E2 both available and zero borrowing rows. After removing the trigger and function, the same checkout succeeded with two loans. The isolated server was stopped.
