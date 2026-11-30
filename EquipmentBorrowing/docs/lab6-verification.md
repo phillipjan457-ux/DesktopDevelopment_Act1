@@ -94,3 +94,18 @@ a fresh migrated database and used independent SQL reads to verify saved state.
 All 14 use-case objectives have passed and all 16 API operations have been
 exercised. The eight edge and recovery objectives, full protocol and OpenAPI
 checks, and both manual acceptance checks remain open.
+
+## Milestone 5 — Validation and limits
+
+All 35 tests passed on PostgreSQL 18 with no skips and a clean build.
+The three borrowing-limit subcases used separate databases. Error and
+rejected-update checks compared fresh PostgreSQL state after each response.
+
+| Scenario | UC / BR | API | xUnit method | Result and evidence |
+| --- | --- | --- | --- | --- |
+| TC6-E02 | UC-03, UC-06 / BR-08–12, BR-15 | API-10, API-11 | `E02_CheckoutEnforcesThreeActiveItemLimit` | Pass. S3 single and S1 multi returned 201 and reached exactly three active loans. S3 multi returned 409 with unchanged PostgreSQL state. |
+| TC6-E03 | UC-03, UC-06, UC-09, UC-12, UC-15 / BR-08–12, BR-17–18 | API-04, API-08, API-10, API-11, API-14 | `E03_InvalidRequestsReturnSafeErrorsAndPreserveDatabase` | Pass. Invalid JSON, fields, dates and query returned 400. Missing resource and route returned 404, wrong method 405, unavailable equipment 409. Responses contained a JSON code and message. All business rows stayed unchanged. |
+| TC6-E06 | UC-13, UC-16 / BR-02–03, BR-06–07, BR-14, BR-16 | API-05, API-09 | `E06_ClearOptionalFieldsAndRejectInvalidOrProtectedUpdates` | Pass. Clearing contact and description returned 200 and persisted nulls. Blank or protected updates returned 400 and duplicates returned 409. Rejected edits left all business rows unchanged. |
+
+Seventeen of 22 objectives have passed. E01, E04, E05, E07 and E08,
+OpenAPI consistency, and both desktop acceptance checks remain open.
