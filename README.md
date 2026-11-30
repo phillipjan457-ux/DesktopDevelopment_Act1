@@ -369,3 +369,9 @@ dotnet run --project .\EquipmentBorrowing\src\EquipmentBorrowing.Desktop\Equipme
 ~~~
 
 The machine-readable contract is served at http://127.0.0.1:51895/openapi/v1.json. Use the opaque IDs returned by API lists in detail and mutation requests. The [progress checklist](EquipmentBorrowing/docs/lab5-progress.md) records the baseline and implementation checkpoints. The [acceptance results](EquipmentBorrowing/docs/lab5-acceptance-results.md) contain the observed test evidence.
+
+## Lab 6 automated verification
+
+Run the xUnit suite against a disposable PostgreSQL instance. The
+[Lab 6 verification record](EquipmentBorrowing/docs/lab6-verification.md)
+contains setup, scenario traceability, results, and the desktop acceptance procedure.

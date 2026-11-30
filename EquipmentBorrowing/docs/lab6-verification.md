@@ -151,3 +151,66 @@ E07c simulates loss of the HTTP acknowledgement after a successful commit.
 It does not interrupt the network connection between PostgreSQL and the API.
 All 22 automated scenario objectives have passed. OpenAPI consistency and
 both rendered desktop acceptance checks remain open.
+
+## Final checkpoint — OpenAPI and desktop acceptance
+
+`PublishedContractMatchesTheSixteenLab5Operations` retrieved the live
+`/openapi/v1.json` from the independently running API. It passed checks for
+the exact 16 method/path pairs, JSON response schemas, declared status codes,
+and named request and response fields. All 43 project tests passed with zero
+skipped on PostgreSQL 18. The build had zero warnings and errors.
+
+Source inspection for MA6-02 confirmed that `App.axaml.cs` configures an
+`HttpClient` and registers `HttpEquipmentBorrowingOperations` as the desktop
+implementation of `IEquipmentBorrowingOperations`. The desktop project does
+not reference the infrastructure or API project. The independent API test
+harness starts without Avalonia.
+
+### Manual acceptance procedure
+
+Use a separate disposable, migrated and seeded PostgreSQL database and the
+API and desktop run commands in the repository README. The Lab 5 seed can
+be used in a fresh database named `lab5_acceptance_lab6_manual`. Enter
+credentials locally and keep them out of screenshots and commits.
+
+- **MA6-01.** While connected to the disposable
+  database in psql, run the SQL below. During the delay, click **Refresh** in
+  Equipment and check that the loading status appears and that the window can
+  still move or resize. Wait for refresh to finish. Stop the API, click
+  **Refresh**, and record the connection error. Start the API again and
+  refresh to confirm recovery. Compare fresh table snapshots before and after.
+- **MA6-02.** With the desktop closed,
+  query the equipment endpoint to confirm HTTP 200, then open the desktop
+  and load Equipment. Create a new available item from a separate PowerShell
+  window using the command below. Record HTTP 201, the new row in PostgreSQL,
+  and its appearance in Equipment after clicking **Refresh**.
+
+~~~sql
+BEGIN;
+LOCK TABLE "Equipment" IN ACCESS EXCLUSIVE MODE;
+SELECT pg_sleep(10);
+COMMIT;
+~~~
+
+~~~powershell
+Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:51895/api/v1/equipment'
+Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:51895/api/v1/equipment' -Method Post -ContentType 'application/json' -Body '{"equipmentCode":"EQ-008","name":"Lab 6 acceptance light","description":null}'
+~~~
+
+### Observed manual results
+
+- **MA6-01 — Responsiveness and recovery verified.** pgAdmin completed the delay
+  in 10.515 seconds on the disposable database. The operator confirmed that
+  Loading from the API appeared, the window could be resized during loading,
+  and the app returned to Up to date. Earlier screenshots captured the
+  unavailable-API message and a successful refresh after recovery.
+
+- **MA6-02 — Desktop synchronization verified.** The separate PowerShell GET
+  returned HTTP 200. pgAdmin showed one EQ-008 row with
+  IsActivelyBorrowed = false in the disposable database. The desktop showed
+  Lab 6 acceptance light, ID EQ-008, Borrowed: False, and Up to date after
+  refresh. The manual POST status was not captured. The automated registration
+  test separately verified HTTP 201.
+
+After the final
+commit is verified, tag that revision `lab6-submitted` and push the tag.
