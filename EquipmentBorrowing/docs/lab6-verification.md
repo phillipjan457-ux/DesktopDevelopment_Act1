@@ -40,3 +40,21 @@ The existing SQLite tests are separate from the PostgreSQL evidence below.
 | --- | --- | --- | --- | --- | --- |
 | UC-01 | BR-05–07, BR-10, BR-19 | API-01 | TC6-U01 | `U01_CatalogContainsExactItemsAndReturnsEmptyArray` | Pass. HTTP 200 JSON from seven seeded items matched fresh SQL readback for IDs, codes, names and availability. Empty equipment table returned an empty array. |
 | UC-02 | BR-10, BR-19 | API-01 | TC6-U02 | `U02_AvailabilityFilterExcludesBorrowedItemsAndReturnsEmptyArray` | Pass. HTTP 200 JSON contained only E2, E3, E6 and E7. Fresh SQL confirmed unchanged equipment values after the filtered read. With all items marked unavailable in the isolated fixture, the endpoint returned an empty array. |
+
+## Milestone 2 — Borrowing reads
+
+Four additional objectives passed on the production HTTP pipeline with a new
+PostgreSQL database per test. All 22 project tests passed, with zero skipped.
+Each new test compared fresh PostgreSQL snapshots of all three business tables
+before and after the HTTP requests.
+
+| UC | BR | API | Scenario | xUnit method | Result and evidence |
+| --- | --- | --- | --- | --- | --- |
+| UC-04 | BR-14, BR-19 | API-14 | TC6-U04 | `U04_ActiveBorrowingsContainOnlyTheThreeActiveLoans` | Pass. HTTP 200 returned E1, E4 and E5 with fixture IDs, dates and related student and equipment values. E3 was excluded. |
+| UC-07 | BR-14, BR-19 | API-03, API-15 | TC6-U07 | `U07_StudentHistoryReturnsRelatedLoansEmptyAndMissing` | Pass. Student detail matched the catalog entry. S1 history contained E1 active and E3 returned. S4 history returned an empty array. An unknown student returned JSON 404. |
+| UC-08 | BR-14, BR-19 | API-07, API-16 | TC6-U08 | `U08_EquipmentHistoryReturnsRelatedLoansEmptyAndMissing` | Pass. Equipment detail matched the loan references. E1 and E3 had their expected histories, E2 returned an empty array, and an unknown item returned JSON 404. |
+| UC-09 | BR-17, BR-19 | API-14 | TC6-U09 | `U09_SearchStatusSortingAndTiesReturnExactOrder` | Pass. Exact loan IDs confirmed partial case-insensitive matches in all three supported fields, combined filters, all statuses, both sort fields and directions, stable ties, reset and no matches. |
+
+Six of 22 Lab 6 automated objectives are verified. Borrowing and return
+writes, catalog writes, edge and recovery checks, and both manual
+acceptance checks remain open.

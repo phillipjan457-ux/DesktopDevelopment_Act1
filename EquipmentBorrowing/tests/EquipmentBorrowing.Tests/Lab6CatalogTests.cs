@@ -144,6 +144,30 @@ internal sealed class Lab6Scenario : IAsyncDisposable
         }
     }
 
+    internal async Task<T> GetJsonAsync<T>(string path) where T : class
+    {
+        using var response = await Client.GetAsync(path);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
+        var value = await response.Content.ReadFromJsonAsync<T>();
+        Assert.NotNull(value);
+        return value;
+    }
+
+    internal async Task<string> BorrowingStateAsync()
+    {
+        await using var db = new NpgsqlConnection(connection);
+        await db.OpenAsync();
+        await using var command = new NpgsqlCommand("""
+            SELECT jsonb_build_array(
+                (SELECT jsonb_agg(to_jsonb(b) ORDER BY "BorrowId") FROM "Borrowings" b),
+                (SELECT jsonb_agg(to_jsonb(e) ORDER BY "EquipmentId") FROM "Equipment" e),
+                (SELECT jsonb_agg(to_jsonb(s) ORDER BY "StudentId") FROM "Students" s)
+            )::text
+            """, db);
+        return (string)(await command.ExecuteScalarAsync())!;
+    }
+
     internal async Task<Lab6Equipment[]> GetCatalogAsync(string query = "")
     {
         using var response = await Client.GetAsync("/api/v1/equipment" + query);
