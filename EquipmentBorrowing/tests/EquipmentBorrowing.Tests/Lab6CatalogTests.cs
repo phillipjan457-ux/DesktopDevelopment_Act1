@@ -68,7 +68,7 @@ internal sealed class Lab6Scenario : IAsyncDisposable
 
     internal DateOnly Day { get; private init; }
 
-    internal HttpClient Client { get; } = new() { Timeout = TimeSpan.FromSeconds(15) };
+    internal HttpClient Client { get; private set; } = new() { Timeout = TimeSpan.FromSeconds(15) };
 
     internal static async Task<Lab6Scenario> StartAsync(DateOnly? fixtureDay = null)
     {
@@ -207,20 +207,34 @@ internal sealed class Lab6Scenario : IAsyncDisposable
         await command.ExecuteNonQueryAsync();
     }
 
+    internal async Task RestartApiAsync()
+    {
+        await StopApiAsync();
+        Client.Dispose();
+        Client = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+        await StartApiAsync();
+    }
+
+    private async Task StopApiAsync()
+    {
+        if (api is null)
+            return;
+
+        using (api)
+        {
+            if (!api.HasExited)
+            {
+                api.Kill(entireProcessTree: true);
+                await api.WaitForExitAsync();
+            }
+        }
+        api = null;
+    }
+
     public async ValueTask DisposeAsync()
     {
         Client.Dispose();
-        if (api is not null)
-        {
-            using (api)
-            {
-                if (!api.HasExited)
-                {
-                    api.Kill(entireProcessTree: true);
-                    await api.WaitForExitAsync();
-                }
-            }
-        }
+        await StopApiAsync();
         await ExecuteOnAsync(adminConnection, $"DROP DATABASE {database}");
     }
 

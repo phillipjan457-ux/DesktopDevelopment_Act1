@@ -122,3 +122,16 @@ zero skipped. The build had zero warnings and errors.
 
 Nineteen of 22 automated objectives have passed. E01, E07, E08, OpenAPI
 consistency, and both desktop acceptance checks remain open.
+
+## Milestone 7 — Identifier integrity and restart
+
+The build completed with zero warnings and errors. All 39 project tests
+passed with zero skipped against the disposable PostgreSQL 18 setup.
+
+| Scenario | UC / BR | API | xUnit method | Result and evidence |
+| --- | --- | --- | --- | --- |
+| TC6-E01 | UC-12–13, UC-15–16 / BR-01, BR-03, BR-05, BR-07, BR-16 | API-04, API-05, API-08, API-09 | `E01_NormalizedDuplicatesAreRejectedByApiAndCanonicalKeysByDatabase` | Pass. Student and equipment create and update rejected case and whitespace variations with 409. Direct SQL inserts of the existing canonical keys failed with SQLSTATE 23505 on the respective primary keys. An independent PostgreSQL snapshot stayed unchanged after each rejection. The normalization assertions apply at the API boundary. |
+| TC6-E08 | UC-03, UC-05, UC-12, UC-15 / BR-13–14, BR-19 | API-03, API-07, API-10, API-12, API-13 | `E08_SavedRecordsAndReturnedHistorySurviveApiRestart` | Pass. Independent PostgreSQL connections confirmed student and equipment identity, the active loan and unavailable item, then the returned loan with the item available. The harness stopped and relaunched the actual API process against the same database. New HTTP reads returned the same student, equipment and returned loan, and the PostgreSQL snapshot matched the pre-restart state. |
+
+Twenty-one of 22 automated objectives have passed. E07, OpenAPI
+consistency, and both desktop acceptance checks remain open.
