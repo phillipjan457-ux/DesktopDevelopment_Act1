@@ -66,9 +66,11 @@ internal sealed class Lab6Scenario : IAsyncDisposable
         }.ConnectionString;
     }
 
+    internal DateOnly Day { get; private init; }
+
     internal HttpClient Client { get; } = new() { Timeout = TimeSpan.FromSeconds(15) };
 
-    internal static async Task<Lab6Scenario> StartAsync()
+    internal static async Task<Lab6Scenario> StartAsync(DateOnly? fixtureDay = null)
     {
         var setting = Environment.GetEnvironmentVariable("LAB6_POSTGRES_ADMIN");
         if (string.IsNullOrWhiteSpace(setting))
@@ -78,7 +80,10 @@ internal sealed class Lab6Scenario : IAsyncDisposable
         if (admin.Host != "127.0.0.1" || admin.Port == 5432 || admin.Database != "postgres")
             throw new InvalidOperationException("Use a disposable server at 127.0.0.1 on a dedicated port and the postgres maintenance database.");
 
-        var scenario = new Lab6Scenario(admin.ConnectionString, $"lab6_test_{Guid.NewGuid():N}");
+        var scenario = new Lab6Scenario(admin.ConnectionString, $"lab6_test_{Guid.NewGuid():N}")
+        {
+            Day = fixtureDay ?? new DateOnly(2030, 1, 15)
+        };
         await ExecuteOnAsync(scenario.adminConnection, $"CREATE DATABASE {scenario.database}");
         try
         {
@@ -87,7 +92,7 @@ internal sealed class Lab6Scenario : IAsyncDisposable
             await using (var context = new EquipmentBorrowingDbContext(options))
                 await context.Database.MigrateAsync();
 
-            await scenario.ExecuteAsync(SeedSql);
+            await scenario.ExecuteAsync(SeedSqlFor(scenario.Day));
             await scenario.StartApiAsync();
             return scenario;
         }
@@ -219,7 +224,18 @@ internal sealed class Lab6Scenario : IAsyncDisposable
         await ExecuteOnAsync(adminConnection, $"DROP DATABASE {database}");
     }
 
-    // D is 2030-01-15 UTC for the read-only baseline scenarios.
+    private static string SeedSqlFor(DateOnly day)
+    {
+        var baseline = new DateOnly(2030, 1, 15);
+        return Regex.Replace(SeedSql, @"2030-01-\d{2}(?=T12:00Z)", match =>
+        {
+            var date = DateOnly.ParseExact(match.Value, "yyyy-MM-dd",
+                System.Globalization.CultureInfo.InvariantCulture);
+            return day.AddDays(date.DayNumber - baseline.DayNumber)
+                .ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        });
+    }
+
     private const string SeedSql = """
         INSERT INTO "Students" ("StudentId", "Name", "IsAuthorized", "PublicId") VALUES
             ('ST-100', 'Ada', true, gen_random_uuid()),

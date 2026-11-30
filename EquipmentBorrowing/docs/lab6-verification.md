@@ -58,3 +58,21 @@ before and after the HTTP requests.
 Six of 22 Lab 6 automated objectives are verified. Borrowing and return
 writes, catalog writes, edge and recovery checks, and both manual
 acceptance checks remain open.
+
+## Milestone 3 — Checkout and return
+
+The test project built with zero warnings and zero errors. All 25 tests passed
+with PostgreSQL 18 and no tests skipped. Each write scenario captures D once
+from the host's local calendar date before starting the API on the same host.
+Fixture dates are relative to D. The production clock is unchanged, so a run
+spanning local midnight should be repeated. Read-only scenarios keep the
+fixed fixture date recorded above.
+
+| UC | BR | API | Scenario | xUnit method | Result and evidence |
+| --- | --- | --- | --- | --- | --- |
+| UC-03 | BR-08–11, BR-14–16, BR-19 | API-10, API-13 | TC6-U03 | `U03_SingleCheckoutPersistsLoanAndProvidesLocation` | Pass. HTTP 201 included a Location that returned HTTP 200 with the same active S4/E2 loan. Fresh PostgreSQL reads confirmed one new loan with the requested date and E2 unavailable. |
+| UC-05 | BR-10, BR-13–14, BR-19 | API-12, API-13 | TC6-U05 | `U05_ReturnKeepsIdentityAndRejectsRepeatWithoutChanges` | Pass. HTTP 200 preserved the original S1/E1 loan identity, set the return date to D, and made E1 available in PostgreSQL. A repeat returned HTTP 409 and left all three business tables unchanged. |
+| UC-06 | BR-08–12, BR-14–16, BR-19 | API-11 | TC6-U06 | `U06_MultiCheckoutPersistsTwoDistinctActiveLoans` | Pass. HTTP 201 returned two distinct S4 loan IDs for E2 and E6. Fresh PostgreSQL reads confirmed both active loans, both items unavailable, and no changes to unrelated rows. |
+
+Nine of 22 automated objectives are verified. Catalog writes, failure and
+recovery paths, and both desktop acceptance checks remain open.
