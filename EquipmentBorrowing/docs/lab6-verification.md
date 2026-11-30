@@ -135,3 +135,19 @@ passed with zero skipped against the disposable PostgreSQL 18 setup.
 
 Twenty-one of 22 automated objectives have passed. E07, OpenAPI
 consistency, and both desktop acceptance checks remain open.
+
+## Milestone 8 — Desktop transport and checkout confirmation
+
+All 42 tests passed with no skips. The build had zero warnings and errors.
+The tests exercised the same HTTP adapter used by the Avalonia app.
+
+| Scenario | UC / BR | API | xUnit method | Result and evidence |
+| --- | --- | --- | --- | --- |
+| TC6-E07a | UC-03, UC-06 / BR-18–19 | API-10 | `E07a_UnreachableApiProducesNoResponseAndNoRetry` | Pass. The test handler raised a connection error before any HTTP response. The adapter told the caller to verify the result before retrying and sent exactly one request. |
+| TC6-E07b | UC-03, UC-06 / BR-18–19 | API-11 | `E07b_ReachableServerErrorProducesSafeFeedbackAndPreservesState` | Pass. The real API returned HTTP 500 on a controlled PostgreSQL failure. The adapter displayed safe server-error feedback and sent one request. Fresh PostgreSQL state matched the baseline. |
+| TC6-E07c | UC-03, UC-06 / BR-18–19 | API-11 | `E07c_LostCheckoutResponseRequiresReadbackWithoutRetry` | Pass. The handler discarded the real API's 201 before the adapter could see it. The adapter directed the caller to refresh and sent one request. Independent PostgreSQL readback found both active loans and both items unavailable before any retry or further action. |
+
+E07c simulates loss of the HTTP acknowledgement after a successful commit.
+It does not interrupt the network connection between PostgreSQL and the API.
+All 22 automated scenario objectives have passed. OpenAPI consistency and
+both rendered desktop acceptance checks remain open.

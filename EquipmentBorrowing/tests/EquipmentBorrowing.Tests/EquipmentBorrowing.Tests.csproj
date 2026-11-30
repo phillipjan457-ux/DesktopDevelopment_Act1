@@ -26,4 +26,8 @@
     <ProjectReference Include="..\..\src\EquipmentBorrowing.Infrastructure\EquipmentBorrowing.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\EquipmentBorrowing.Desktop\EquipmentBorrowing.Desktop.csproj" />
+  </ItemGroup>
+
 </Project>
