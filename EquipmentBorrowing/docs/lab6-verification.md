@@ -76,3 +76,21 @@ fixed fixture date recorded above.
 
 Nine of 22 automated objectives are verified. Catalog writes, failure and
 recovery paths, and both desktop acceptance checks remain open.
+
+## Milestone 4 — Student and equipment writes
+
+All 30 project tests passed on the PostgreSQL 18 run with no skips. The
+build had zero warnings and errors. Each scenario ran through the API with
+a fresh migrated database and used independent SQL reads to verify saved state.
+
+| UC | BR | API | Scenario | xUnit method | Result and evidence |
+| --- | --- | --- | --- | --- | --- |
+| UC-12 | BR-01–02, BR-16, BR-19 | API-03, API-04 | TC6-U12 | `U12_RegisterStudentReturnsLocationAndPersistsEligibleStudent` | Pass. HTTP 201 returned a generated ID, eligible default and a Location that returned the same student. SQL confirmed one new row with the submitted fields. |
+| UC-13 | BR-01–03, BR-14, BR-16, BR-19 | API-02, API-03, API-05, API-15 | TC6-U13 | `U13_UpdateStudentPreservesActiveAndReturnedRelationships` | Pass. Matching search returned S1 and non-matching search returned an empty array. PUT and readback returned the changed name and contact under the same ID. Active and returned history stayed linked, and the borrowing table was unchanged. |
+| UC-14 | BR-04, BR-08, BR-13–14, BR-19 | API-06, API-10, API-12 | TC6-U14 | `U14_RestrictedStudentCanReturnAndBorrowAgainAfterReenablement` | Pass. Restriction returned 200 and blocked issue with 409 and no persisted changes. S1 could return E1 while restricted. Re-enabling allowed issue of E2 with 201. SQL confirmed the original returned row and the new active row. |
+| UC-15 | BR-05–06, BR-10, BR-16, BR-19 | API-07, API-08 | TC6-U15 | `U15_RegisterEquipmentPersistsAvailableItemAndRejectsDuplicate` | Pass. HTTP 201 returned new available EQ-008 with a working Location. SQL confirmed one new row. Duplicate EQ-001 returned 409 with unchanged state. |
+| UC-16 | BR-05–07, BR-10, BR-14, BR-16, BR-19 | API-07, API-09, API-16 | TC6-U16 | `U16_UpdateEquipmentPreservesUnavailableStateAndHistory` | Pass. PUT and readback returned the new description under the same public ID. E1 stayed unavailable and its active borrowing history and database relationships were unchanged. |
+
+All 14 use-case objectives have passed and all 16 API operations have been
+exercised. The eight edge and recovery objectives, full protocol and OpenAPI
+checks, and both manual acceptance checks remain open.

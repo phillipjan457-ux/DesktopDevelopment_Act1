@@ -130,13 +130,13 @@ public sealed class Lab6BorrowingWriteTests
         Assert.Equal(original.Select(row => row.GetRawText()), current.Select(row => row.GetRawText()));
     }
 
-    private static async Task<JsonElement> SnapshotAsync(Lab6Scenario scenario)
+    internal static async Task<JsonElement> SnapshotAsync(Lab6Scenario scenario)
     {
         using var snapshot = JsonDocument.Parse(await scenario.BorrowingStateAsync());
         return snapshot.RootElement.Clone();
     }
 
-    private static async Task<T> ReadAsync<T>(HttpResponseMessage response, HttpStatusCode expected) where T : class
+    internal static async Task<T> ReadAsync<T>(HttpResponseMessage response, HttpStatusCode expected) where T : class
     {
         Assert.Equal(expected, response.StatusCode);
         Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
