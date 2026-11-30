@@ -109,3 +109,16 @@ rejected-update checks compared fresh PostgreSQL state after each response.
 
 Seventeen of 22 objectives have passed. E01, E04, E05, E07 and E08,
 OpenAPI consistency, and both desktop acceptance checks remain open.
+
+## Milestone 6 — Rollback and stale availability
+
+All 37 project tests passed against the disposable PostgreSQL 18 setup with
+zero skipped. The build had zero warnings and errors.
+
+| Scenario | UC / BR | API | xUnit method | Result and evidence |
+| --- | --- | --- | --- | --- |
+| TC6-E04 | UC-06 / BR-12, BR-15–16, BR-18 | API-11 | `E04_DeferredDatabaseFaultRollsBackBothItems` | Pass. A deferred PostgreSQL trigger fired on the attempted E2 borrowing insert. A sequence advanced exactly once and retained that evidence after rollback. The API returned safe JSON 500. A fresh PostgreSQL snapshot matched the baseline across all business tables. |
+| TC6-E05 | UC-03, UC-06 / BR-10, BR-15–16 | API-10, API-11 | `E05_StaleCheckoutAndDuplicateActiveRowAreRejected` | Pass. A second HTTP client borrowed E2 with 201. The stale E6/E2 request returned 409. PostgreSQL independently rejected a second active E2 row with SQLSTATE 23505 on `UX_Borrowings_EquipmentId_Active`. The winning loan was preserved and E6 stayed available. |
+
+Nineteen of 22 automated objectives have passed. E01, E07, E08, OpenAPI
+consistency, and both desktop acceptance checks remain open.
